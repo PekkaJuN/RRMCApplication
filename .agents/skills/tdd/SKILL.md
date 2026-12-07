@@ -50,7 +50,9 @@ the fakes, so runs are fast and repeatable.
 
 ## Steps
 
-1. **Prepare.** Read the spec. Set its status to `In Progress` (spec and `specs/README.md`).
+1. **Prepare.** If the current branch is `main`, create a branch for the feature first
+   (`git switch -c <feature>`); all work, the review and the audit happen on it. Read the
+   spec. Set its status to `In Progress` (spec and `specs/README.md`).
    Read the docs listed under Related Documentation. Make sure the test runner runs an
    empty test.
 2. **For each task, in order:**
@@ -81,6 +83,7 @@ the fakes, so runs are fast and repeatable.
 
 ## Bug fix
 
+If the current branch is `main`, create a branch for the fix first (`git switch -c <fix>`).
 Write a test that reproduces the bug (Red), fix it (Green), refactor, keep the test as a
 regression test, and record the fix in `docs/learnings.md`.
 

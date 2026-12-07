@@ -11,8 +11,15 @@ completeness checks, and is the final gate.
 ## Needs
 
 - The spec `specs/features/<feature>.md` and the list of changed files (`git diff --stat`).
+- The feature branch checked out. Do not review or audit on `main`.
 
 ## Review
+
+0. **Code review.** In Claude Code, run `/code-review medium` on the feature branch. It
+   reviews the branch against `main` plus uncommitted changes, following
+   [REVIEW.md](../../../REVIEW.md). Treat its findings like your own: fix Important ones,
+   list the rest in the output table. In Codex, which has no such command, review the diff
+   against REVIEW.md yourself.
 
 1. **Spec compliance.** For each part of the Proposed Change and each AC: ✅ met, ⚠️ partial,
    ❌ missing, with evidence (file and test name). Compare Files to Modify with the files
