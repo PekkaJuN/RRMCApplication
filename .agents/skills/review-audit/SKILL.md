@@ -10,16 +10,24 @@ completeness checks, and is the final gate.
 
 ## Needs
 
-- The spec `specs/features/<feature>.md` and the list of changed files (`git diff --stat`).
+- The spec `specs/features/<feature>.md` and the list of changed files: the branch's
+  commits and uncommitted changes against `main` (`git diff --stat main`).
 - The feature branch checked out. Do not review or audit on `main`.
 
 ## Review
 
-0. **Code review.** In Claude Code, run `/code-review medium` on the feature branch. It
-   reviews the branch against `main` plus uncommitted changes, following
-   [REVIEW.md](../../../REVIEW.md). Treat its findings like your own: fix Important ones,
-   list the rest in the output table. In Codex, which has no such command, review the diff
-   against REVIEW.md yourself.
+0. **Code review in a fresh session.** The reviewer must not see the implementation
+   conversation. In Claude Code, run this from the project root on the feature branch, in
+   the background (it takes minutes):
+
+   ```bash
+   claude -p "/code-review medium"
+   ```
+
+   It starts a new session that reviews the branch against `main` plus uncommitted changes,
+   following [REVIEW.md](../../../REVIEW.md), and prints its findings. Treat them like your
+   own: fix Important ones, list the rest in the output table. In Codex, which has no such
+   command, review `git diff main` against REVIEW.md yourself.
 
 1. **Spec compliance.** For each part of the Proposed Change and each AC: ✅ met, ⚠️ partial,
    ❌ missing, with evidence (file and test name). Compare Files to Modify with the files
