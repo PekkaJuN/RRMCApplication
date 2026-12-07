@@ -201,7 +201,8 @@ can start; if something is missing, stop and say what.
 
 ### Fix
 
-1. Read `docs/learnings.md` and the affected docs. Note the error message.
+1. Create a branch for the fix from `main` (`git switch -c <fix> main`). Read
+   `docs/learnings.md` and the affected docs. Note the error message.
 2. Form one or two hypotheses. Validate with a test or temporary logging.
 3. Write a failing test that reproduces the bug, then the smallest fix.
 4. Run all tests. Remove temporary logging.

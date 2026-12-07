@@ -8,9 +8,8 @@ them in a review.
 
 Reserve Important for findings that would:
 
-- break a [domain rule](AGENTS.md#domain-rules): money as floats or rounded through floats,
-  non-ISO weeks, totals grouped by import date instead of purchase date, an image moved to
-  `import_done` before its data is committed, a lost user category correction;
+- break any [domain rule](AGENTS.md#domain-rules), for example: money as floats or rounded
+  through floats, non-ISO weeks, totals grouped by import date instead of purchase date;
 - leak receipt data: receipt content (product names, prices, OCR text, image paths) in logs,
   error messages, tests, fixtures or calls to external services;
 - weaken local-only operation: backend bound to anything other than `127.0.0.1`, CORS wider
@@ -44,7 +43,8 @@ Report at most five Nits per review.
 - New behavior is in an approved spec. Behavior the spec does not describe is a finding.
 - Docs changed in the same change as the code: the subsystem README, `docs/api-reference.md`
   for endpoint changes, `docs/datamodel.md` for schema changes, `docs/glossary.md` for new
-  terms.
+  terms, `docs/learnings.md` for bug fixes, and an ADR in `docs/adr/` for a hard-to-infer
+  design decision.
 - No change to the guardrail configuration (`.claude/settings.json`, `.codex/`,
   `.agents/guardrails/`, `scripts/guard-tests.ps1`) unless the change says the user made it.
 - No new dependency unless the spec's plan calls for it.
