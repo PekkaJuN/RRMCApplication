@@ -155,6 +155,9 @@ No modules yet: the foundation code is covered by the Tier 1 and Tier 2 docs. Ad
 - The run container spec is Done (audited 2026-11-24): the run environment in
   `compose.app.yaml`, its image, and the copy, update, backup and restore scripts. The
   development, architecture, security, UI and storage docs, AGENTS.md and ADR 0008 describe it.
+- [REVIEW.md](../REVIEW.md) at the project root holds the code review instructions: what
+  counts as Important, what not to report and what to always check. It links to AGENTS.md
+  for the rules and to the review-audit skill for the audit checklist.
 - The glossary has the catalog, import, reading, line categorization, review, line
   editing, totals, budget, export and archive terms.
 - [security.md](security.md) lists three known limits. The user accepted the unexpected error's message in the log as an exception to NFR-3.
