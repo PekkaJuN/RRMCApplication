@@ -119,6 +119,7 @@ IDs are stable. Specs reference them (e.g. "implements FR-12").
 | FR-56 | The user can search the receipts on the Kuitit page by a product name: a receipt is shown when one of its lines has the search text in its own name or its linked product's name, ignoring case and extra spaces. Details in the [receipt search spec](features/receipt-search.md). |
 | FR-57 | The user can show only the receipts that have a line without a category (deposit refunds do not count), alone or together with the product name search on the same line. Details in the [receipt search spec](features/receipt-search.md). |
 | FR-58 | The user can search the receipts on the Kuitit page by a part of the store name, ignoring case and extra spaces; one search field serves both searches, and the user chooses the target (product or store). Details in the [store search spec](features/store-search.md). |
+| FR-59 | When the period is a free date range (FR-49), the month table of the totals view shows the whole range in one column, headed by its first and last day. The week table and the exports keep their week and month columns. Details in the [range month column spec](features/range-month-column.md). |
 | FR-44 | Deposit refunds are not deducted from spending. A deposit refund line has no category and is not counted in category, group, weekly or monthly totals, or in exported totals. It is shown on its receipt and counted only in the receipt-total check (FR-20). |
 
 ### 6.6 Export
@@ -258,7 +259,7 @@ category, category source, product). The data model is defined in `docs/datamode
 |---|---|
 | MVP | FR-1 to FR-27, FR-29 to FR-39, FR-43 to FR-47, all NFRs except NFR-5 |
 | Next | FR-48 PDF export of the totals summary and the budget comparison, FR-49 free date range for totals, FR-50 monthly budget, FR-51 date fields as `dd.mm.yyyy` |
-| Later | FR-28 Google Sheets export (with NFR-5), FR-40 to FR-42 and FR-53 archiving (see [section 6.10](#610-archiving-later-release)), FR-52 CSV export of the budget comparison, FR-54 the current year with products, FR-55 the note on old and undated unreviewed receipts, FR-56 and FR-57 the receipt search, FR-58 the store search |
+| Later | FR-28 Google Sheets export (with NFR-5), FR-40 to FR-42 and FR-53 archiving (see [section 6.10](#610-archiving-later-release)), FR-52 CSV export of the budget comparison, FR-54 the current year with products, FR-55 the note on old and undated unreviewed receipts, FR-56 and FR-57 the receipt search, FR-58 the store search, FR-59 one month column for a date range |
 | Later (candidates) | e-receipt import, content-based duplicate check (same receipt photographed twice), re-parse with a different model, the rest of FR-14 (common character mix-ups and fuzzy matching) |
 
 A suggested order of feature specs for the MVP:

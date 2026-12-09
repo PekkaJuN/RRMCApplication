@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { exportUrl, pdfLimits, type ExportKind } from "../api/export";
-import { getTotals, type Totals } from "../api/totals";
+import { getTotals, type Totals, type TotalsColumn } from "../api/totals";
 import { fi } from "../i18n/fi";
 import { PAGE_PATHS } from "../navigation";
 import {
@@ -77,6 +77,12 @@ function PeriodBound({ label, unit, value, onChoose }: BoundProps) {
       {label} <input type={unit} value={value} onChange={(event) => onChoose(event.target.value)} />
     </label>
   );
+}
+
+/** The one month-table column of a date range: the answer's own days, so the heading cannot
+ * drift from the period (range month column PC1, PC3). */
+function periodColumn(totals: Totals): TotalsColumn {
+  return { key: "range", start_date: totals.start_date, end_date: totals.end_date, partial: false };
 }
 
 function periodFromAddress(): Period {
@@ -220,8 +226,8 @@ export function TotalsPage() {
           />
           <TotalsTable
             label={fi.totals.months}
-            unit="month"
-            columns={totals.months}
+            unit={totals.unit === "range" ? "range" : "month"}
+            columns={totals.unit === "range" ? [periodColumn(totals)] : totals.months}
             rows={totals.rows}
             totals={totals.month_totals}
             expanded={expanded}

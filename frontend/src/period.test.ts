@@ -4,6 +4,7 @@ import {
   currentMonth,
   currentMonthRange,
   currentWeek,
+  daysHeading,
   monthLabel,
   periodFromSearch,
   periodToSearch,
@@ -125,4 +126,16 @@ it("date range AC21: a partial column's heading across a month and a year", () =
   expect(columnHeading(column("2026-W53", "2026-12-30", "2027-01-02"), "week")).toBe(
     "vk 53/2026 (osittainen) 30.12.2026–2.1.2027",
   );
+});
+
+// Range month column spec.
+
+it("range month column AC1, AC3: the heading of a range's days in one year and across a year", () => {
+  expect(daysHeading("2026-10-15", "2026-11-14")).toBe("15.10.–14.11.2026");
+  expect(daysHeading("2026-12-30", "2027-01-02")).toBe("30.12.2026–2.1.2027");
+});
+
+it("range month column AC4: the heading of one day and of a whole month", () => {
+  expect(daysHeading("2026-10-07", "2026-10-07")).toBe("7.10.–7.10.2026");
+  expect(daysHeading("2026-10-01", "2026-10-31")).toBe("1.10.–31.10.2026");
 });

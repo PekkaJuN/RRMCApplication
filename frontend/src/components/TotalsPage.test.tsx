@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { server } from "../test/server";
-import { answerTotals, emptyTotals, OCTOBER } from "../test/totals";
+import { answerTotals, emptyTotals, OCTOBER, RANGE } from "../test/totals";
 import { TotalsPage } from "./TotalsPage";
 
 beforeEach(() => {
@@ -593,4 +593,224 @@ it("PDF export AC20: a 31-day range shows the weekly link; 32 days shows its tex
   ).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: "Vie viikkosummat (PDF)" })).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Vie kuukausisummat (PDF)" })).toBeInTheDocument();
+});
+
+// Range month column spec.
+
+function month(key: string, start_date: string, end_date: string, partial = true) {
+  return { key, start_date, end_date, partial };
+}
+
+/** The texts of each row of the table `name`. */
+function tableTexts(name: string): string[][] {
+  return within(screen.getByRole("table", { name }))
+    .getAllByRole("row")
+    .map((row) => Array.from(row.querySelectorAll("th, td"), (cell) => cell.textContent ?? ""));
+}
+
+function headings(name: string): string[] {
+  return within(screen.getByRole("table", { name }))
+    .getAllByRole("columnheader")
+    .map((cell) => cell.textContent ?? "");
+}
+
+it("range month column AC1: a range over two months has one month column", async () => {
+  window.history.replaceState(null, "", RANGE_PATH);
+  answerTotals(() => HttpResponse.json(RANGE));
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+
+  expect(tableTexts("Kuukaudet")).toEqual([
+    ["Kategoria", "15.10.–14.11.2026"],
+    ["Leivät", "6,00 €"],
+    ["Yhteensä", "6,00 €"],
+  ]);
+});
+
+it("range month column AC2: groups and categories are summed and open in both tables", async () => {
+  const weeks = [0, 0, 0, 0, 0];
+  window.history.replaceState(null, "", "/yhteenveto?unit=range&from=2026-10-15&to=2026-12-14");
+  answerTotals(() =>
+    HttpResponse.json({
+      ...RANGE,
+      to: "2026-12-14",
+      end_date: "2026-12-14",
+      months: [
+        month("2026-10", "2026-10-15", "2026-10-31"),
+        month("2026-11", "2026-11-01", "2026-11-30", false),
+        month("2026-12", "2026-12-01", "2026-12-14"),
+      ],
+      rows: [
+        {
+          kind: "group",
+          id: 1,
+          name: "Ruoka",
+          weeks,
+          months: [100, 0, 250],
+          categories: [
+            { kind: "category", id: 2, name: "Maito", weeks, months: [100, 0, 50], categories: [] },
+          ],
+        },
+        { kind: "none", id: null, name: null, weeks, months: [0, 199, 0], categories: [] },
+      ],
+      week_totals: weeks,
+      month_totals: [100, 199, 250],
+    }),
+  );
+  const user = userEvent.setup();
+  render(<TotalsPage />);
+  const months = await screen.findByRole("table", { name: "Kuukaudet" });
+
+  await user.click(within(months).getByRole("button", { name: "Näytä kategoriat: Ruoka" }));
+
+  expect(tableTexts("Kuukaudet").slice(1, 4)).toEqual([
+    ["− Ruoka", "3,50 €"],
+    ["Maito", "1,50 €"],
+    ["Ei kategoriaa", "1,99 €"],
+  ]);
+  const weekTable = screen.getByRole("table", { name: "Viikot" });
+  expect(within(weekTable).getByRole("rowheader", { name: "Maito" })).toBeInTheDocument();
+});
+
+it("range month column AC3: the heading of a range across a year", async () => {
+  window.history.replaceState(null, "", "/yhteenveto?unit=range&from=2026-12-30&to=2027-01-02");
+  answerTotals(() =>
+    HttpResponse.json({
+      ...RANGE,
+      from: "2026-12-30",
+      to: "2027-01-02",
+      start_date: "2026-12-30",
+      end_date: "2027-01-02",
+      months: [
+        month("2026-12", "2026-12-30", "2026-12-31"),
+        month("2027-01", "2027-01-01", "2027-01-02"),
+      ],
+    }),
+  );
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+
+  expect(headings("Kuukaudet")).toEqual(["Kategoria", "30.12.2026–2.1.2027"]);
+});
+
+it.each([
+  ["2026-10-07", "2026-10-07", true, "7.10.–7.10.2026"],
+  ["2026-10-01", "2026-10-31", false, "1.10.–31.10.2026"],
+])(
+  "range month column AC4: a range %s–%s inside one month is headed by its days",
+  async (from, to, partial, heading) => {
+    window.history.replaceState(null, "", `/yhteenveto?unit=range&from=${from}&to=${to}`);
+    answerTotals(() =>
+      HttpResponse.json({
+        ...RANGE,
+        from,
+        to,
+        start_date: from,
+        end_date: to,
+        months: [month("2026-10", from, to, partial)],
+        rows: [{ ...RANGE.rows[0], months: [600] }],
+        month_totals: [600],
+      }),
+    );
+    render(<TotalsPage />);
+    await screen.findByRole("table", { name: "Kuukaudet" });
+
+    expect(headings("Kuukaudet")).toEqual(["Kategoria", heading]);
+  },
+);
+
+it("range month column AC5: the week table keeps its week columns", async () => {
+  window.history.replaceState(null, "", RANGE_PATH);
+  answerTotals(() => HttpResponse.json(RANGE));
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Viikot" });
+
+  expect(headings("Viikot")).toEqual([
+    "Kategoria",
+    "vk 42/2026 (osittainen) 15.10.–18.10.2026",
+    "vk 43/2026",
+    "vk 44/2026",
+    "vk 45/2026",
+    "vk 46/2026 (osittainen) 9.11.–14.11.2026",
+  ]);
+});
+
+it("range month column AC6: month and week periods keep one column per month", async () => {
+  answerTotals((params) =>
+    HttpResponse.json(
+      params.get("unit") === "month"
+        ? {
+            ...OCTOBER,
+            from: "2026-10",
+            to: "2026-12",
+            end_date: "2026-12-31",
+            months: [
+              month("2026-10", "2026-10-01", "2026-10-31", false),
+              month("2026-11", "2026-11-01", "2026-11-30", false),
+              month("2026-12", "2026-12-01", "2026-12-31", false),
+            ],
+            rows: OCTOBER.rows.map((row) => ({ ...row, months: [0, 0, 0] })),
+            month_totals: [0, 0, 0],
+          }
+        : { ...OCTOBER, unit: "week", from: "2026-W40", to: "2026-W42" },
+    ),
+  );
+  window.history.replaceState(null, "", "/yhteenveto?unit=month&from=2026-10&to=2026-12");
+  const { unmount } = render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+
+  expect(headings("Kuukaudet")).toEqual(["Kategoria", "10/2026", "11/2026", "12/2026"]);
+  unmount();
+
+  window.history.replaceState(null, "", "/yhteenveto?unit=week&from=2026-W40&to=2026-W42");
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+
+  expect(headings("Kuukaudet")).toEqual(["Kategoria", "10/2026"]);
+});
+
+it("range month column AC7: the export links of a range stay", async () => {
+  window.history.replaceState(null, "", RANGE_PATH);
+  answerTotals(() => HttpResponse.json(RANGE));
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+
+  const query = "unit=range&from=2026-10-15&to=2026-11-14";
+  expect(
+    screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]),
+  ).toEqual([
+    ["Vie viikkosummat (CSV)", `/api/export/totals?${query}&by=week`],
+    ["Vie kuukausisummat (CSV)", `/api/export/totals?${query}&by=month`],
+    ["Vie rivit (CSV)", `/api/export/lines?${query}`],
+    ["Vie viikkosummat (PDF)", `/api/export/totals/pdf?${query}&by=week`],
+    ["Vie kuukausisummat (PDF)", `/api/export/totals/pdf?${query}&by=month`],
+  ]);
+});
+
+it("range month column AC8: choosing Kuukausi brings the month column back", async () => {
+  window.history.replaceState(null, "", RANGE_PATH);
+  const queries = answerTotals((params) =>
+    HttpResponse.json(
+      params.get("unit") === "range"
+        ? RANGE
+        : {
+            ...OCTOBER,
+            from: "2026-11",
+            to: "2026-11",
+            start_date: "2026-11-01",
+            end_date: "2026-11-30",
+            months: [month("2026-11", "2026-11-01", "2026-11-30", false)],
+          },
+    ),
+  );
+  const user = userEvent.setup();
+  render(<TotalsPage />);
+  await screen.findByRole("table", { name: "Kuukaudet" });
+  expect(headings("Kuukaudet")).toEqual(["Kategoria", "15.10.–14.11.2026"]);
+
+  await user.selectOptions(screen.getByRole("combobox", { name: "Jakso" }), "Kuukausi");
+
+  await vi.waitFor(() => expect(headings("Kuukaudet")).toEqual(["Kategoria", "11/2026"]));
+  // The browser date is 2.11.2026, so the page asks for the current month.
+  expect(queries.at(-1)).toBe("unit=month&from=2026-11&to=2026-11");
 });

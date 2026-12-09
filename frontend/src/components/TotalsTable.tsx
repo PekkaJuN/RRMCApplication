@@ -1,12 +1,13 @@
 import type { TotalsColumn, TotalsRow } from "../api/totals";
 import { formatCents } from "../format";
 import { fi } from "../i18n/fi";
-import { columnHeading, type ColumnUnit } from "../period";
+import { columnHeading, daysHeading, type TableUnit } from "../period";
 
 interface Props {
   label: string;
-  /** Which columns these are: weeks or months. */
-  unit: ColumnUnit;
+  /** Which columns these are: weeks, months, or one column of a whole date range, whose
+   * cells sum the rows' months (range month column PC1, PC2). */
+  unit: TableUnit;
   columns: TotalsColumn[];
   rows: TotalsRow[];
   totals: number[];
@@ -15,10 +16,21 @@ interface Props {
   onToggle: (groupId: number) => void;
 }
 
+/** Integer cents added up. */
+function sum(amounts: number[]): number {
+  return amounts.reduce((total, amount) => total + amount, 0);
+}
+
 /** One totals table: a row per group, category without a group and no category, then the
  * total; a group's categories show when it is expanded (totals spec PC4). */
 export function TotalsTable({ label, unit, columns, rows, totals, expanded, onToggle }: Props) {
-  const amountsOf = (row: TotalsRow) => (unit === "week" ? row.weeks : row.months);
+  const amountsOf = (row: TotalsRow) =>
+    unit === "week" ? row.weeks : unit === "month" ? row.months : [sum(row.months)];
+  const footer = unit === "range" ? [sum(totals)] : totals;
+  const heading = (column: TotalsColumn) =>
+    unit === "range"
+      ? daysHeading(column.start_date, column.end_date)
+      : columnHeading(column, unit);
 
   function amountCells(amounts: number[]) {
     return amounts.map((amount, index) => (
@@ -75,7 +87,7 @@ export function TotalsTable({ label, unit, columns, rows, totals, expanded, onTo
             <th scope="col">{fi.totals.category}</th>
             {columns.map((column) => (
               <th key={column.key} scope="col" className="amount">
-                {columnHeading(column, unit)}
+                {heading(column)}
               </th>
             ))}
           </tr>
@@ -84,7 +96,7 @@ export function TotalsTable({ label, unit, columns, rows, totals, expanded, onTo
         <tfoot>
           <tr className="row-total">
             <th scope="row">{fi.totals.total}</th>
-            {amountCells(totals)}
+            {amountCells(footer)}
           </tr>
         </tfoot>
       </table>
