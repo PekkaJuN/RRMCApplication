@@ -11,8 +11,12 @@ import { fi } from "./i18n/fi";
 
 export type PeriodUnit = "month" | "week" | "range";
 
-/** A table is always weeks or months, also for a date range. */
+/** A column of weeks or months; a date range's month table uses `TableUnit`. */
 export type ColumnUnit = Exclude<PeriodUnit, "range">;
+
+/** A totals table's columns: weeks, months, or one column of a whole date range (range month
+ * column PC1). */
+export type TableUnit = ColumnUnit | "range";
 
 export interface Period {
   unit: PeriodUnit;
@@ -87,14 +91,18 @@ export function monthLabel(key: string): string {
   return `${Number(month)}/${year}`;
 }
 
+/** `15.10.–14.11.2026`; days in different years both show theirs: `30.12.2026–2.1.2027`
+ * (date range PC7, range month column PC3). */
+export function daysHeading(start: string, end: string): string {
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  return `${(sameYear ? formatDayMonth : formatDate)(start)}–${formatDate(end)}`;
+}
+
 /** A column heading; a partial column adds the mark and its days (totals PC4, budget PC10). */
 export function columnHeading(column: TotalsColumn, unit: ColumnUnit): string {
   const name = unit === "week" ? weekLabel(column.key) : monthLabel(column.key);
   if (!column.partial) {
     return name;
   }
-  // A partial column of a date range can cross a year, and then both days need theirs.
-  const sameYear = column.start_date.slice(0, 4) === column.end_date.slice(0, 4);
-  const first = (sameYear ? formatDayMonth : formatDate)(column.start_date);
-  return `${name} ${fi.totals.partial} ${first}–${formatDate(column.end_date)}`;
+  return `${name} ${fi.totals.partial} ${daysHeading(column.start_date, column.end_date)}`;
 }

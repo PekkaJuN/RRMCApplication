@@ -310,6 +310,44 @@ test("date range AC14, AC20: totals and export of a date range", async ({ page }
   expect(weeks.text).toContain("2026-W41;05.10.2026;07.10.2026;kyllä;");
 });
 
+/** The cents of the `Yhteensä` cells of the table `name`. */
+async function totalRow(page: Page, name: string): Promise<number[]> {
+  const total = page
+    .getByRole("table", { name })
+    .getByRole("row")
+    .filter({ has: page.getByRole("rowheader", { name: "Yhteensä" }) });
+  return (await total.getByRole("cell").allTextContents()).map(cents);
+}
+
+test("range month column AC1: a range over two months has one month column", async ({ page }) => {
+  await writeFile(
+    join(importDir, `kuitti-${RUN}_aikavali_kuukaudet.jpg`),
+    Buffer.concat([SYNTHETIC_JPEG, Buffer.from(" range months")]),
+  );
+  await page.goto("/tuonti");
+  await page.getByRole("button", { name: "Tuo kuitit" }).click();
+  await expect(
+    page.getByRole("region", { name: "Edellinen tuonti" }).getByText("Tuotu: 1"),
+  ).toBeVisible();
+  await page.goto("/yhteenveto");
+
+  await page.getByRole("combobox", { name: "Jakso" }).selectOption({ label: "Aikaväli" });
+  const calendars = page.locator('input[type="date"]');
+  await calendars.nth(0).fill("2026-10-05");
+  await expect(page).toHaveURL(/from=2026-10-05/);
+  await calendars.nth(1).fill("2026-11-05");
+  await expect(page).toHaveURL(/\?unit=range&from=2026-10-05&to=2026-11-05$/);
+
+  const months = page.getByRole("table", { name: "Kuukaudet" });
+  await expect(months.getByRole("columnheader")).toHaveText(["Kategoria", "5.10.–5.11.2026"]);
+  // The E2E database keeps earlier tests' receipts, so the sum is compared, not fixed.
+  const weekTotals = await totalRow(page, "Viikot");
+  const [monthTotal] = await totalRow(page, "Kuukaudet");
+  expect(weekTotals.length).toBeGreaterThan(1);
+  expect(monthTotal).toBe(weekTotals.reduce((sum, amount) => sum + amount, 0));
+  expect(monthTotal).not.toBe(0);
+});
+
 test("export AC1, AC2, AC16, AC13: download the CSV files of a month", async ({ page }) => {
   await writeFile(
     join(importDir, `kuitti-${RUN}_vienti.jpg`),

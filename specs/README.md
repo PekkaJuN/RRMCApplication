@@ -33,3 +33,4 @@ from [TEMPLATE.md](TEMPLATE.md). The workflow is in `.agents/skills/spec/SKILL.m
 | 26 | [Receipt search](features/receipt-search.md) | Done | FR-56 (new), FR-57 (new) |
 | 27 | [Store search](features/store-search.md) | Done | FR-58 (new), FR-56 (field label) |
 | 28 | [Run container](features/app-container.md) | Done | NFR-11 (changed), NFR-1, NFR-2, NFR-4 for the run environment |
+| 29 | [One period column in the month table of a date range](features/range-month-column.md) | Done | FR-59 (new) |

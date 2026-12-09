@@ -70,8 +70,9 @@ shows the new UI after an update. Without the folder, as in development, the rou
 - @frontend/src/components/TotalsPage.tsx — the Yhteenveto page: the period chooser, the
   three download links, the two counts and the two tables; owns the period and keeps it
   in the address
-- @frontend/src/components/TotalsTable.tsx — one totals table (weeks or months): group rows
-  that expand, categories, `Ei kategoriaa`, `Yhteensä`; partial column headings
+- @frontend/src/components/TotalsTable.tsx — one totals table (weeks, months, or one column
+  of a whole date range that sums the months): group rows that expand, categories,
+  `Ei kategoriaa`, `Yhteensä`; partial column headings
 - @frontend/src/components/BudgetPage.tsx — the Budjetti page: an amount field per budget
   row and the total
 - @frontend/src/components/ComparisonPage.tsx — the Vertailu page: the period, the covered
@@ -289,7 +290,12 @@ the totals. Changing the
 unit sets both to the month or ISO week of today, or to the first and last day of this
 month. An emptied input sends nothing. Only the answer to the latest request is shown. The backend
 decides validity, so a refused period shows `Jakso on virheellinen.` (`role="alert"`). The
-two tables share one set of expanded groups, so a group opens in both. The counts of
+two tables share one set of expanded groups, so a group opens in both. When the shown
+answer's unit is `range`, the `Kuukaudet` table has one column for the whole range: each
+cell is the sum of the row's month amounts, and the heading is the answer's first and last
+day without `(osittainen)`, such as `15.10.–14.11.2026` or `30.12.2026–2.1.2027`
+([range month column spec](../../../specs/features/range-month-column.md)). The `Viikot`
+table and the exports keep their columns. The counts of
 unreviewed and undated receipts show as `role="status"` when not 0. For a month or a week, Chrome and Edge show
 pickers; Firefox shows text fields that accept the same text. The texts are
 in the [totals spec](../../../specs/features/totals.md#ui-texts).
